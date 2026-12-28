@@ -42,6 +42,23 @@ window.LLM = window.LLM || {};
     // probs[a][b] = P(next char b | current char a)
     get probs() { return this._P; }
 
+    // A copy of the weight matrix: changing it does not touch the model.
+    get weights() { return this._W.map((r) => Float64Array.from(r)); }
+
+    // The same model (vocabulary, counts, step count) with different weights, scored on the
+    // same Corpus. The Edge station uses it to measure a quantized copy.
+    withWeights(W) {
+      if (W.length !== this.size || W.some((r) => r.length !== this.size)) throw new RangeError("weights must be " + this.size + "×" + this.size);
+      const copy = Object.create(CharModel.prototype);
+      Object.assign(copy, this);
+      copy._W = W.map((r) => Float64Array.from(r));
+      copy._forward();
+      return copy;
+    }
+
+    // For each current character, the next character this model thinks most likely.
+    topGuesses() { return this._P.map((row) => this.chars[row.indexOf(Math.max(...row))]); }
+
     step(lr, n = 1) {
       const V = this.size, W = this._W, C = this._C, rowN = this._rowN, N = this._N;
       for (let k = 0; k < n; k++) {

@@ -42,7 +42,7 @@ window.LLM = window.LLM || {};
 
   function start() {
     const S = L.sections;
-    ["loop", "tokenize", "embed", "attend", "predict", "train", "align", "reason", "build"].forEach((k) => {
+    ["loop", "tokenize", "embed", "attend", "predict", "train", "align", "reason", "build", "edge"].forEach((k) => {
       try { S[k](); } catch (e) { console.error("section " + k + " failed", e); }
     });
     timeline();

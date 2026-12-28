@@ -36,3 +36,12 @@ test("every script index.html loads exists, and the table of contents points at 
   for (const m of html.matchAll(/<script src="(js\/[\w-]+\.js)">/g)) assert.ok(fs.existsSync(path.join(root, m[1])), m[1]);
   for (const m of html.matchAll(/<a href="#([\w-]+)"><b>/g)) assert.ok(pageIds.has(m[1]), `#${m[1]}`);
 });
+
+test("every interactive panel says whether it is real, hand-built or scripted", () => {
+  const kinds = new Set(["real", "hand", "scripted"]);
+  const panels = [...html.matchAll(/<div class="panel([^"]*)"[^>]*>\s*(<p class="prov" data-kind="(\w+)">)?/g)]
+    .filter((m) => !m[1].includes("code-panel"));
+  assert.ok(panels.length > 0);
+  const untagged = panels.filter((m) => !m[3] || !kinds.has(m[3])).map((m) => m[0].slice(0, 60));
+  assert.deepEqual(untagged, []);
+});

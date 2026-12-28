@@ -337,6 +337,32 @@ window.LLM = window.LLM || {};
     return { Q, K, raw, scaled, weights, d };
   };
 
+  // ---------- Quantization (the Edge station) ----------
+  // Symmetric integer quantization, the main trick that fits models onto phones: store each
+  // weight as a small integer code q and keep one float scale per group, so weight ≈ q × scale.
+  // per: "row" gives each row its own scale; "tensor" shares one scale across the whole matrix.
+  // bits >= 32 means "leave it as 32-bit floats". Sizes count codes plus 4-byte float scales.
+  L.quantize = function (rows, bits, { per = "row" } = {}) {
+    const n = rows.reduce((s, r) => s + r.length, 0);
+    if (bits >= 32) {
+      return { rows: rows.map((r) => Array.from(r)), codes: null, scales: [], bits: 32, levels: Infinity, bytes: n * 4, floatBytes: n * 4, maxError: 0 };
+    }
+    const qmax = 2 ** (bits - 1) - 1; // 8 bits → codes −127…127
+    if (!Number.isInteger(bits) || qmax < 1) throw new RangeError("quantize needs a whole number of bits, 2 or more");
+    const maxAbs = (r) => { let m = 0; for (const x of r) m = Math.max(m, Math.abs(x)); return m; };
+    const scaleOf = (m) => (m > 0 ? m / qmax : 1); // an all-zero group still gets a usable scale
+    const shared = per === "tensor" ? scaleOf(Math.max(0, ...rows.map(maxAbs))) : null;
+    const scales = per === "tensor" ? [shared] : rows.map((r) => scaleOf(maxAbs(r)));
+    let maxError = 0;
+    const codes = rows.map((r, i) => Array.from(r, (x) => Math.max(-qmax, Math.min(qmax, Math.round(x / scales[per === "tensor" ? 0 : i])))));
+    const out = codes.map((r, i) => r.map((q, j) => {
+      const w = q * scales[per === "tensor" ? 0 : i];
+      maxError = Math.max(maxError, Math.abs(w - rows[i][j]));
+      return w;
+    }));
+    return { rows: out, codes, scales, bits, levels: 2 * qmax + 1, bytes: Math.ceil((n * bits) / 8) + scales.length * 4, floatBytes: n * 4, maxError };
+  };
+
   // ---------- TF-IDF retrieval (the "R" in RAG) ----------
   const STOP = new Set("a an the of to and or in on for is are was were be by with as it its that this at from how what which who why when do does can into than then them they their there these those not but so if also such each per about".split(" "));
   const terms = (t) => (t.toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !STOP.has(w) && w.length > 1).map((w) => w.replace(/(ing|es|s)$/, ""));

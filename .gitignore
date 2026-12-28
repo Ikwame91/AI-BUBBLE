@@ -1,0 +1,11 @@
+# Python bytecode from running examples/
+__pycache__/
+*.py[cod]
+
+# Editor and OS clutter
+.DS_Store
+.vscode/
+.idea/
+
+# Node, in case tooling is added later
+node_modules/
