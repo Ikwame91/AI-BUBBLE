@@ -4,6 +4,10 @@ An interactive field guide to how large language models work. Everything runs in
 
 Open `index.html` in a browser (double-click it; no server or build step needed).
 
+## Live site
+
+The page is plain files, so GitHub Pages can serve the repository as it is, with no build and no workflow. `.nojekyll` tells Pages to skip Jekyll and serve every file untouched. To publish it, open **Settings → Pages**, set **Source** to *Deploy from a branch*, pick **main** and **/ (root)**, and save. The site appears at https://ikwame91.github.io/AI-BUBBLE/ a minute or two later, and every push to `main` updates it.
+
 ## What's inside
 
 **Hero: the generation loop.** Press *Next token* and watch tokenize → read context → logits → softmax → sample → append, the loop every LLM runs.
