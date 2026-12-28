@@ -26,6 +26,7 @@
       <li><a href="#reason"><b>7</b>Reason</a></li>
       <li class="toc-part">Building with it</li>
       <li><a href="#build"><b>8</b>Chatbots, RAG, agents</a></li>
+      <li><a href="#edge"><b>9</b>Edge: shrink to fit</a></li>
       <li class="toc-part">Context</li>
       <li><a href="#history">Timeline</a></li>
       <li><a href="#frontier">Research frontier</a></li>
@@ -360,6 +361,36 @@ while True:
     print(f"[{reply.usage.input_tokens} tokens in, {reply.usage.output_tokens} out]")</pre>
         </div>
       </div>
+    </section>
+
+    <!-- ============ 9 EDGE ============ -->
+    <section id="edge" class="sec">
+      <p class="eyebrow">Step 9 · Edge</p>
+      <h2>Shrinking a model to run with no internet</h2>
+      <div class="cols">
+        <div class="prose">
+          <p>Everything so far assumes a data center. But a farmer checking a sick leaf, or a phone in a place with no signal, needs the model on the device itself. The model's weights have to fit in a phone's memory and run on its chip.</p>
+          <p>The main trick is <strong>quantization</strong>. A trained weight is normally a 32-bit float. Quantization stores it as a small whole number instead, plus one shared <strong>scale</strong> per group of weights: weight ≈ code × scale. At 8 bits each weight takes a quarter of the space, and the model barely notices.</p>
+          <p>Fewer bits means coarser steps, so every weight gets rounded further. Pick a bit width and watch the size, the loss and the model's writing. Then switch the scale from one per row to one for the whole matrix and see why real tools use small groups.</p>
+        </div>
+        <div class="panel">
+          <p class="prov" data-kind="real"><b>Real</b> the Pretrain model's weights, rounded live and scored on the Corpus</p>
+          <p class="mini-h">Bits per weight</p>
+          <div class="seg" id="edge-bits" role="tablist" aria-label="Bits per weight"></div>
+          <p class="mini-h">Scale</p>
+          <div class="seg" id="edge-per" role="tablist" aria-label="How many scales"></div>
+          <div class="edge-stats" id="edge-stats"></div>
+          <p class="mini-h">One row of weights <span class="muted">after the letter <select id="edge-row" aria-label="Row to show"></select></span></p>
+          <svg id="edge-chart" viewBox="0 0 440 170" role="img" aria-label="Original and quantized weights for one row"></svg>
+          <p class="hint" id="edge-legend"></p>
+          <p class="mini-h">The model writes <span class="muted">(same dice rolls for both)</span></p>
+          <div class="edge-samples">
+            <div><p class="hint">32-bit original</p><pre class="sample-out" id="edge-sample-float"></pre></div>
+            <div><p class="hint" id="edge-sample-q-label"></p><pre class="sample-out" id="edge-sample-q"></pre></div>
+          </div>
+        </div>
+      </div>
+      <aside class="real"><b>In real models</b> An 8-billion-parameter model is about 16 GB at 16 bits per weight and about 4 to 5 GB at 4 bits, which is how models like Llama 3 8B run on laptops and some phones. llama.cpp's common 4-bit format keeps one scale for every 32 weights; TensorFlow Lite's 8-bit mode keeps one scale per output channel, much like the per-row option here. The same idea keeps on-device vision models small: CropScan, an offline crop-disease app for farmers in Ghana built by this page's author, ships its classifier as a 745 KB TensorFlow Lite file.</aside>
     </section>
 
     <!-- ============ HISTORY ============ -->

@@ -18,6 +18,7 @@ Open `index.html` in a browser (double-click it; no server or build step needed)
 | 6 Align | Compare base → SFT → RLHF → reasoning; label preference pairs | Stage outputs are scripted; the reward model is real logistic regression on your labels |
 | 7 Reason | Self-consistency voting; GRPO advantages | Real Monte Carlo simulation and GRPO arithmetic on scripted answers |
 | 8 Build | RAG retrieval, the assembled prompt, the tool-use loop | Real TF-IDF retrieval; API messages shown are examples |
+| 9 Edge | Quantize the Pretrain model to 8, 4, 3 or 2 bits, with one scale per row or one for the whole matrix | Real rounding of real trained weights; size, loss and top-guess agreement are measured live |
 
 Each panel on the page carries the same label as a small tag: **Real** (computed live from the Corpus or your input), **Real math** with hand-built or scripted inputs, or **Scripted** (written in advance).
 
@@ -42,7 +43,7 @@ Both opt in to server-side refusal fallbacks (`fallbacks="default"`), so a reque
 index.html            page structure and explanations
 css/style.css         design tokens (light + dark) and layout
 js/corpus.js          training text and the RAG knowledge base
-js/core.js            math, BPE, trigram model, Decoder, embeddings, attention, retrieval
+js/core.js            math, BPE, trigram model, Decoder, embeddings, attention, retrieval, quantization
 js/learn.js           CharModel (Pretrain) and Feedback (Align, Reason)
 js/ui.js              DOM helpers, bar and line charts
 js/sections-*.js      each station's interactive logic

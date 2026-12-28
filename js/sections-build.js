@@ -122,4 +122,64 @@ result = get_forecast(city="Lisbon", day="tomorrow")
     U.$("#agent-prev").onclick = () => { i = Math.max(0, i - 1); show(); };
     show();
   }
+
+  // ================= 9 EDGE: quantize the Pretrain model and measure what it costs =================
+  S.edge = function () {
+    const M = L.math;
+    const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    // The same CharModel the Pretrain station trains, taken to 300 steps so it writes word-ish text.
+    const base = L.CharModel.fromText(L.CORPUS).step(0.5, 300);
+    const W = base.weights;
+    const guesses = base.topGuesses();
+    const label = (c) => (c === " " ? "␣" : c);
+    let bits = 8, per = "row", row = Math.max(0, base.chars.indexOf("t"));
+
+    const kb = (b) => (b >= 1000 ? (b / 1000).toFixed(2) + " KB" : b + " B");
+    U.$("#edge-row").innerHTML = base.chars.map((c, i) => `<option value="${i}"${i === row ? " selected" : ""}>${label(c)}</option>`).join("");
+
+    function render() {
+      const q = L.quantize(W, bits, { per });
+      const small = base.withWeights(q.rows);
+      const agree = small.topGuesses().filter((c, i) => c === guesses[i]).length;
+      const dLoss = small.loss - base.loss;
+      U.$("#edge-stats").innerHTML =
+        `<div><span>Size</span><strong>${kb(q.bytes)}</strong><small>${bits >= 32 ? "the original" : `${(q.floatBytes / q.bytes).toFixed(1)}× smaller than ${kb(q.floatBytes)}, counting ${q.scales.length} scale${q.scales.length === 1 ? "" : "s"}`}</small></div>` +
+        `<div class="${dLoss > 0.05 ? "worse" : ""}"><span>Loss on the Corpus</span><strong>${small.loss.toFixed(3)}</strong><small>${bits >= 32 ? `best possible ${base.bestLoss.toFixed(3)}` : `${dLoss >= 0 ? "+" : ""}${dLoss.toFixed(3)} vs the original`}</small></div>` +
+        `<div class="${agree < base.size ? "worse" : ""}"><span>Same top guess</span><strong>${agree} of ${base.size}</strong><small>letters whose likeliest next letter is unchanged</small></div>`;
+
+      // One row: original weights (hollow) against their rounded values (filled), on the grid of allowed levels.
+      const svg = U.$("#edge-chart"), Wd = 440, H = 170, padL = 30, padR = 8, padT = 10, padB = 22;
+      const orig = Array.from(W[row]), rounded = q.rows[row];
+      const top = Math.max(1e-9, ...orig.map(Math.abs), ...rounded.map(Math.abs)) * 1.08;
+      const X = (j) => padL + (j + 0.5) * ((Wd - padL - padR) / orig.length);
+      const Y = (v) => padT + (1 - (v + top) / (2 * top)) * (H - padT - padB);
+      let g = `<line x1="${padL}" x2="${Wd - padR}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--line)"/>`;
+      g += `<text x="${padL - 4}" y="${Y(top / 1.08) + 3}" text-anchor="end">${(top / 1.08).toFixed(1)}</text><text x="${padL - 4}" y="${Y(0) + 3}" text-anchor="end">0</text><text x="${padL - 4}" y="${Y(-top / 1.08) + 3}" text-anchor="end">${(-top / 1.08).toFixed(1)}</text>`;
+      if (q.levels <= 31) {
+        const sc = q.scales[per === "tensor" ? 0 : row], qmax = (q.levels - 1) / 2;
+        for (let k = -qmax; k <= qmax; k++) if (Math.abs(k * sc) <= top) g += `<line x1="${padL}" x2="${Wd - padR}" y1="${Y(k * sc).toFixed(1)}" y2="${Y(k * sc).toFixed(1)}" style="stroke:var(--pick);opacity:0.35" stroke-dasharray="2 3"/>`;
+      }
+      const acc = css("--accent") || "#2a3acf", pick = css("--pick") || "#b4530a";
+      orig.forEach((v, j) => {
+        g += `<line x1="${X(j)}" x2="${X(j)}" y1="${Y(v).toFixed(1)}" y2="${Y(rounded[j]).toFixed(1)}" style="stroke:${pick}" stroke-width="1.5"/>`;
+        g += `<circle cx="${X(j)}" cy="${Y(v).toFixed(1)}" r="3.4" style="fill:none;stroke:${acc}" stroke-width="1.5"/>`;
+        if (bits < 32) g += `<rect x="${X(j) - 2.2}" y="${(Y(rounded[j]) - 2.2).toFixed(1)}" width="4.4" height="4.4" style="fill:${pick}"/>`;
+        g += `<text x="${X(j)}" y="${H - 6}" text-anchor="middle">${label(base.chars[j])}</text>`;
+      });
+      svg.innerHTML = g;
+      U.$("#edge-legend").innerHTML = bits >= 32
+        ? `Circles are the trained weights for each possible next letter after "${U.esc(label(base.chars[row]))}". Pick fewer bits to round them.`
+        : `Circles are the trained weights, squares are what is stored after rounding to ${q.levels} levels${q.levels <= 31 ? " (dotted lines)" : ""}. Largest rounding error anywhere in the matrix: ${q.maxError.toFixed(3)}.`;
+
+      U.$("#edge-sample-float").textContent = base.sample(M.rng(5), 120);
+      U.$("#edge-sample-q-label").textContent = bits >= 32 ? "32-bit (pick fewer bits)" : `${bits}-bit, ${per === "row" ? "one scale per row" : "one scale for everything"}`;
+      U.$("#edge-sample-q").textContent = small.sample(M.rng(5), 120);
+    }
+
+    U.seg(U.$("#edge-bits"), [["32", "32-bit float"], ["8", "8-bit"], ["4", "4-bit"], ["3", "3-bit"], ["2", "2-bit"]], String(bits), (k) => { bits = +k; render(); });
+    U.seg(U.$("#edge-per"), [["row", "One scale per row"], ["tensor", "One scale for the whole matrix"]], per, (k) => { per = k; render(); });
+    U.$("#edge-row").onchange = (e) => { row = +e.target.value; render(); };
+    L.onTheme.push(render);
+    render();
+  };
 })(window.LLM);
