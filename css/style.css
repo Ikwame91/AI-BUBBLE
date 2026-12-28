@@ -98,6 +98,14 @@ h3.sub.tight { margin-top: 0; }
   border-top: 1px dashed var(--line); padding-top: 12px;
 }
 .real b { font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink); margin-right: 8px; }
+/* What each panel runs: Real (computed live from the Corpus or your input), real math on
+   hand-built numbers, or Scripted (written in advance). Matches the README's table. */
+.prov { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+.prov b { font: 500 10.5px var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; }
+.prov[data-kind="real"] b { color: var(--good); }
+.prov[data-kind="hand"] b { color: var(--pick); }
+.prov[data-kind="scripted"] b { color: var(--muted); }
+.prov + .mini-h, .prov + label { margin-top: 0; }
 
 /* ---------- controls ---------- */
 label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }

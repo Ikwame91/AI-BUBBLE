@@ -41,6 +41,7 @@
       <p class="lede">ChatGPT, Claude, Gemini, DeepSeek and Perplexity all run the same loop: read the text so far, score every possible next token, pick one, append it, repeat. Press <em>Next token</em> and watch each stage of that loop on a tiny model that lives in this page.</p>
 
       <div class="panel loop" id="loop">
+        <p class="prov" data-kind="real"><b>Real</b> a trigram model counted from the Corpus</p>
         <div class="loop-input">
           <label for="loop-prompt">Prompt</label>
           <input id="loop-prompt" type="text" value="the king and the" autocomplete="off" spellcheck="false">
@@ -51,7 +52,7 @@
           </div>
         </div>
         <div class="loop-stages" id="loop-stages"></div>
-        <p class="note">This page's model is a trigram counter trained on ~800 words. A real LLM swaps the counting step for a transformer with billions of learned weights. Steps ①, ④ and ⑤ work the same way in both.</p>
+        <p class="note">This page's model is a trigram counter trained on ~800 words. A real LLM swaps the counting step for a transformer with billions of learned weights. Steps ①, ④ and ⑤ work the same way in both. Every panel has a tag: <b>Real</b> means it is computed live from the training text or your input, <b>Real math</b> means the computation is real but some numbers going in were written by hand, and <b>Scripted</b> means the content was written in advance.</p>
       </div>
     </header>
 
@@ -66,6 +67,7 @@
           <p>Drag the slider to replay the merges this page learned from its own training text.</p>
         </div>
         <div class="panel">
+          <p class="prov" data-kind="real"><b>Real</b> BPE trained on the Corpus</p>
           <label for="tok-input">Text to tokenize</label>
           <textarea id="tok-input" rows="2" spellcheck="false">The model predicts the next token. Strawberry tokenization is weird!</textarea>
           <div class="slider-row">
@@ -95,6 +97,7 @@
           <p>The vectors here have 10 named dimensions so you can read them. Real models use thousands of dimensions that nobody named; researchers dig concepts out of them with interpretability tools (see Research frontier).</p>
         </div>
         <div class="panel">
+          <p class="prov" data-kind="hand"><b>Real math, hand-built</b> the 10 named dimensions are written by hand</p>
           <div class="emb-grid">
             <svg id="emb-map" viewBox="0 0 440 340" role="img" aria-label="2D map of word embeddings"></svg>
             <div>
@@ -131,6 +134,7 @@
           <p>A model runs dozens of these <strong>heads</strong> in parallel, each learning its own kind of lookup, in every one of dozens of layers. Between attention steps a feed-forward network processes each token on its own; that is where much of the model's stored knowledge appears to live.</p>
         </div>
         <div class="panel">
+          <p class="prov" data-kind="hand"><b>Real math, hand-built</b> the three heads' query and key maps are designed by hand</p>
           <label for="att-input">Sentence</label>
           <input id="att-input" type="text" value="the king saw the queen and the king smiled" spellcheck="false">
           <div class="seg" id="att-heads" role="tablist" aria-label="Attention head"></div>
@@ -158,6 +162,7 @@
           <p>Temperature 0 always picks the top token (greedy). That is why the same prompt can give different answers each time: the model's output is a distribution, and the app rolls dice on it.</p>
         </div>
         <div class="panel">
+          <p class="prov" data-kind="real"><b>Real</b> the same trigram model, then a real Decoder</p>
           <label for="pred-input">Context so far</label>
           <input id="pred-input" type="text" value="the cat sat on the" spellcheck="false">
           <div class="controls3">
@@ -188,6 +193,7 @@
           <p>This lab trains a real (tiny) neural network live in your browser: a 26×26 weight matrix (one row per character) that predicts the next <em>character</em> from the current one. Watch the loss fall from "random guessing" toward the best this model shape can do, and watch its writing go from noise to word-ish text.</p>
         </div>
         <div class="panel">
+          <p class="prov" data-kind="real"><b>Real</b> gradient descent on cross-entropy, live</p>
           <div class="btns">
             <button class="btn primary" id="tr-run">Train</button>
             <button class="btn" id="tr-step">+10 steps</button>
@@ -221,6 +227,7 @@
         <p>A pretrained <strong>base model</strong> only continues text. Ask it a question and it may write three more questions, because that is what follows a question on many web pages. Turning it into ChatGPT or Claude takes further training stages. Pick a stage to see how the same prompt is handled.</p>
       </div>
       <div class="panel">
+        <p class="prov" data-kind="scripted"><b>Scripted</b> each stage's answer was written in advance</p>
         <div class="seg" id="al-stages" role="tablist" aria-label="Training stage"></div>
         <div class="al-view" id="al-view"></div>
       </div>
@@ -233,6 +240,7 @@
           <p>Try preferring the longest answer every time and watch the "long" weight grow. That is <strong>reward hacking</strong> in miniature: the model learns what raters reward, which is not always what is good.</p>
         </div>
         <div class="panel">
+          <p class="prov" data-kind="real"><b>Real</b> a reward model fitted to your labels; the answer pairs are scripted</p>
           <div id="rm-pair"></div>
           <p class="mini-h">What the reward model learned <span class="muted" id="rm-count"></span></p>
           <div id="rm-weights" class="bars"></div>
@@ -254,6 +262,7 @@
           <p>Spending more tokens at answer time is called <strong>test-time compute</strong>. One simple form is <strong>self-consistency</strong>: sample many reasoning paths and take a majority vote. Move the slider and run it.</p>
         </div>
         <div class="panel">
+          <p class="prov" data-kind="hand"><b>Real math, scripted answers</b> Monte Carlo voting over hand-written answer odds</p>
           <p class="q-box"><b>Question</b> A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?</p>
           <div class="slider-row">
             <label for="sc-n">Reasoning paths</label>
@@ -275,6 +284,7 @@
           <p>Positive advantage: make that chain of thought more likely. Negative: less likely. No separate critic network is needed, which made it cheaper than earlier methods. Click answers to flip them right or wrong.</p>
         </div>
         <div class="panel">
+          <p class="prov" data-kind="hand"><b>Real math, scripted answers</b> GRPO arithmetic on rewards you set</p>
           <div id="grpo" class="grpo"></div>
           <p class="stat-line num" id="grpo-stats"></p>
         </div>
@@ -292,12 +302,14 @@
 
       <div class="cols">
         <div class="panel">
+          <p class="prov" data-kind="real"><b>Real</b> TF-IDF search over the knowledge base</p>
           <p class="mini-h">1 · Retrieval (RAG): how Perplexity-style answers get sources</p>
           <label for="rag-q">Ask the knowledge base</label>
           <input id="rag-q" type="text" value="How do reasoning models learn to think?" spellcheck="false">
           <div id="rag-results" class="rag-results"></div>
         </div>
         <div class="panel">
+          <p class="prov" data-kind="real"><b>Real</b> assembled from what retrieval picked</p>
           <p class="mini-h">2 · The prompt that is actually sent</p>
           <div id="ctx-bar" class="ctx-bar"></div>
           <pre class="prompt-view" id="rag-prompt"></pre>
@@ -305,6 +317,7 @@
       </div>
 
       <div class="panel agent">
+        <p class="prov" data-kind="scripted"><b>Scripted</b> example API messages, not a live call</p>
         <p class="mini-h">3 · The agent loop: tool use, step by step</p>
         <div class="agent-grid">
           <ol class="agent-steps" id="agent-steps"></ol>
@@ -374,7 +387,7 @@ while True:
     </section>
 
     <footer class="foot">
-      <p>Every model on this page runs in your browser in plain JavaScript, with no AI service behind it. Hand-built parts (the embedding dimensions, the three attention heads, the scripted alignment examples) are labeled where they appear.</p>
+      <p>Every model on this page runs in your browser in plain JavaScript, with no AI service behind it. Hand-built parts (the embedding dimensions, the three attention heads, the scripted alignment examples) are tagged on each panel.</p>
     </footer>
   </main>
 </div>

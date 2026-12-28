@@ -19,6 +19,8 @@ Open `index.html` in a browser (double-click it; no server or build step needed)
 | 7 Reason | Self-consistency voting; GRPO advantages | Real Monte Carlo simulation and GRPO arithmetic on scripted answers |
 | 8 Build | RAG retrieval, the assembled prompt, the tool-use loop | Real TF-IDF retrieval; API messages shown are examples |
 
+Each panel on the page carries the same label as a small tag: **Real** (computed live from the Corpus or your input), **Real math** with hand-built or scripted inputs, or **Scripted** (written in advance).
+
 Plus a timeline (1950 → 2025), a research-frontier map with primary sources, and a reading list.
 
 ## Talk to a real model
