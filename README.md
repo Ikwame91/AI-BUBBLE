@@ -47,7 +47,7 @@ js/sections-*.js      each station's interactive logic
 js/content.js         timeline, frontier and reading-list data
 js/app.js             startup and navigation
 examples/             runnable Python chatbot and agent
-test/                 node:test suites for the model modules (npm test)
+test/                 node:test suites for the model modules and the page contract (npm test)
 CONTEXT.md            the project's glossary
 docs/adr/             recorded design decisions
 ```
